@@ -89,7 +89,7 @@ printf '%s\n' "${repos[@]}" | sort -u | while read -r r; do
   echo "== $(basename "$r")"
   if [ "$COMMIT" -eq 1 ]; then
     git -C "$r" add -- '*README*.md'
-    git -C "$r" -c user.name="Lilith River" -c user.email="jill@imazen.io" \
+    git -C "$r" -c user.name="Lilith River" -c user.email="lilith@imazen.io" \
       commit -q -m "docs(readme): re-render crosslink footer from the zenutils registry" \
       && echo "   committed"
     if [ "$PUSH" -eq 1 ]; then
