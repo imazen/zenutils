@@ -9,14 +9,14 @@ All notable changes to crates in this workspace are documented here, following
 
 #### Changed
 - Crate registry: 19 active public repositories added to `docs/zen-crates.tsv` (zenjpegai; zenav1-svt, zenav1-aom, jxl-gpu; zenhash; zensr; squintly, codec-eval; all-the-images, zentrain-corpus; nine tools). READMEs are not re-rendered yet.
-- CI: `actions/checkout` v6 → v7 (3e222d3). v7 refuses fork-PR checkouts under `pull_request_target`/`workflow_run`; `ci.yml` uses neither.
-- Dependencies: `public-api` 0.52.1 → 0.52.2 and `serde_json` 1.0.150 → 1.0.151 (compatible floors), lock refreshed within requirements; no incompatible upgrades available (b42feab).
-- Refreshed `Cargo.lock` within the existing requirements (d83b238). Unconstrained `cargo update` is safe here because the workspace has no zen-family dependency at all — the only `zen*` entries in the lock are its own two members — so every package moved is third-party. Thirteen moved: `libc` 0.2.186 → 0.2.189, `memchr` 2.8.2 → 2.8.3, `serde` 1.0.228 → 1.0.229, `serde_json` 1.0.150 → 1.0.151, `syn` 2.0.117 → 3.0.4, `thiserror` 2.0.18 → 2.0.20, `rustdoc-types` 0.57.3 → 0.57.4, plus the proc-macro chain. No requirement and no crate version changed. Nothing was behind: `public-api` 0.52.1, `rustup-toolchain` 0.1.10 and `serde_json` are each already at their latest published version, and all three requirements are already full `x.y.z`.
+- CI: `actions/checkout` v6 → v7 (a855a31). v7 refuses fork-PR checkouts under `pull_request_target`/`workflow_run`; `ci.yml` uses neither.
+- Dependencies: `public-api` 0.52.1 → 0.52.2 and `serde_json` 1.0.150 → 1.0.151 (compatible floors), lock refreshed within requirements; no incompatible upgrades available (7e4a5ec).
+- Refreshed `Cargo.lock` within the existing requirements (979b8c8). Unconstrained `cargo update` is safe here because the workspace has no zen-family dependency at all — the only `zen*` entries in the lock are its own two members — so every package moved is third-party. Thirteen moved: `libc` 0.2.186 → 0.2.189, `memchr` 2.8.2 → 2.8.3, `serde` 1.0.228 → 1.0.229, `serde_json` 1.0.150 → 1.0.151, `syn` 2.0.117 → 3.0.4, `thiserror` 2.0.18 → 2.0.20, `rustdoc-types` 0.57.3 → 0.57.4, plus the proc-macro chain. No requirement and no crate version changed. Nothing was behind: `public-api` 0.52.1, `rustup-toolchain` 0.1.10 and `serde_json` are each already at their latest published version, and all three requirements are already full `x.y.z`.
 
 #### Fixed
 - Pin the API snapshot job to its compatible nightly, avoiding tracking-nightly trait-roster drift; keep macOS CI on ARM64 only.
-- **quality kit: the clippy warning census counted nothing.** `quality.sh` piped `cargo clippy --message-format json` into `python3 - <<'PY'`; the heredoc replaced the pipe as stdin, so the census always printed "0 warnings across 0 files" and cargo died on EPIPE ("clippy failed: Broken pipe"). The script now arrives on fd 3 (162f691).
-- **quality kit: scans skip the kit's own `.quality-kit/` clone and `target/`.** With the kit bootstrapped in-repo, the stale-doc scan and `api-report.py` reported the kit's own files as the repo's, and the cargo-crap stage scored `target/package/` copies (4382561).
+- **quality kit: the clippy warning census counted nothing.** `quality.sh` piped `cargo clippy --message-format json` into `python3 - <<'PY'`; the heredoc replaced the pipe as stdin, so the census always printed "0 warnings across 0 files" and cargo died on EPIPE ("clippy failed: Broken pipe"). The script now arrives on fd 3 (93f9689).
+- **quality kit: scans skip the kit's own `.quality-kit/` clone and `target/`.** With the kit bootstrapped in-repo, the stale-doc scan and `api-report.py` reported the kit's own files as the repo's, and the cargo-crap stage scored `target/package/` copies (f23ec60).
 - **Pushes to `main` now cancel their superseded CI runs.** `ci.yml` keyed its
   concurrency group on `${{ github.head_ref || github.run_id }}`.
   `github.head_ref` is populated only for `pull_request` events, so on a push it
@@ -33,33 +33,33 @@ All notable changes to crates in this workspace are documented here, following
   per-package inputs into a private `PackageSnapshotSpec`, not by an `allow`),
   and **Public API snapshots** (`docs/public-api/zenutils-apidoc.txt` never got
   regenerated after `no_file_meta_header` / `no_autotraits_summary` landed in
-  8a5a290). (a632731)
+  bf51ce2). (1bb455d)
 
 #### Added
 - `quality/perf-inventory.py` and `just perf-inventory`: read-only inventory of
   tracked Rust performance harnesses and Coz instrumentation, with revision and
   dirty-tree provenance. `docs/causal-profiling.md` describes profile validation
-  and exact-output performance comparisons (ed0e044b).
+  and exact-output performance comparisons (5b11171e).
 - `docs/readme-conventions.md` — single source of truth for zen* README/onboarding
   conventions: split README.md (GitHub, full badges) + generated README.crates.md
   (crates.io, CI badge only), the crosslink-footer standard, the one-shot
   onboarding-function convention, and the fair-benchmark repro/chart standard.
-  (f1114bd, 6350138, 82a050b, 1921bc2)
+  (6806bcd, 6350138, 82a050b, 8ad96bb)
 - `docs/zen-crates.tsv` — canonical zen* family registry (name/group/repo/one-liner)
-  driving the crosslink footer. (f1114bd)
+  driving the crosslink footer. (6806bcd)
 - `scripts/mutate-fuzz-guards.py` — mutation-verifies the `zenutils-fuzz` seed
   expectation guards. Reverts each guard, one at a time, to the permissive
   behaviour it replaced, runs the suite, and reports which tests noticed; a
   mutation nothing catches is an unprotected guard. `RegressionSuite` exists to
   refuse vacuous passes, so its own guards silently rotting into no-ops is the
   exact failure it is supposed to prevent. Currently 9 mutations, all caught.
-  (5f1933f)
+  (f7c4b52)
 - `scripts/render-crosslink-footer.sh`, `scripts/gen-readme-crates.sh`,
   `scripts/splice-footer.sh` — render the footer from the registry, generate the
   trimmed crates.io README from README.md, and splice footers in place. The footer
   is the rich "Image tech I maintain" table (grouped image crates + Imageflow /
   ImageResizer products + a tools line + profile links), self-aware via `--self`.
-  (f1114bd, 6350138, 1921bc2)
+  (6806bcd, 6350138, 8ad96bb)
 
 ## zenutils-apidoc
 
@@ -73,7 +73,7 @@ None.
 - Cross-target snapshot builds via `ZEN_API_DOC_TARGET` (or `CARGO_BUILD_TARGET`), with target-specific rustdoc JSON paths and architecture labels resolved from rustc. Rust public signatures are unchanged.
 
 #### Fixed
-- `legacy_x86_snapshot_survives_regeneration_elsewhere` failed on every x86_64 host (red CI on ubuntu-latest, windows-latest and macos-26-intel since 2026-09-27): `merge_arch_sections` picks the section to rewrite from the host arch, so on x86_64 the test's "elsewhere" was an x86 regeneration. The merge now takes the regenerating target explicitly (`merge_arch_sections_on`); the test names aarch64. Assertions unchanged (993c864).
+- `legacy_x86_snapshot_survives_regeneration_elsewhere` failed on every x86_64 host (red CI on ubuntu-latest, windows-latest and macos-26-intel since 2026-09-27): `merge_arch_sections` picks the section to rewrite from the host arch, so on x86_64 the test's "elsewhere" was an x86 regeneration. The merge now takes the regenerating target explicitly (`merge_arch_sections_on`); the test names aarch64. Assertions unchanged (6b4d9a6).
 
 #### Added
 - **Architecture-partitioned snapshots, so `ZEN_API_DOC=check` can run on any
@@ -170,7 +170,7 @@ None.
   tracking `nightly` (`ZEN_API_DOC_TOOLCHAIN` overrides) because
   `public_api::MINIMUM_NIGHTLY_RUST_VERSION` 0.52.1 lags its own
   `rustdoc-types` 0.57.3 requirement (emits unparsable format-55 JSON).
-  (0589e923)
+  (ef3326ab)
 - Format v3 — three disjoint files per crate: `<crate>.txt` supported
   surface (default features, hidden excluded), `<crate>.features.txt`
   non-excluded feature additions, `<crate>.internal.txt` `doc(hidden)` +
@@ -182,7 +182,7 @@ None.
   stripped. Hidden items come from a directly-spawned `cargo rustdoc
   --document-hidden-items`; unbuildable excluded/hidden builds degrade to
   a NOTE line. First catch: zensim-regress's `doc(hidden) pub mod layout`,
-  1,276 raw lines of previously-invisible hidden API. (094f6cd0)
+  1,276 raw lines of previously-invisible hidden API. (250fee98)
 - `ApiDoc::workspace_dir` — targets a parent workspace, enabling the
   recommended **CI-free runner package** integration: a workspace-excluded
   `apidoc/` package holds the only dependency on this crate, so consumer
@@ -231,17 +231,17 @@ Release checklist and the per-consumer table: `docs/RELEASE_0.2.0.md`.
   clean run were indistinguishable, and every observed instance of the former
   reported green (zenjxl-decoder's wasm legs replayed zero seeds for the whole
   life of its harness, because WASI refuses to traverse the literal `..` in
-  its seed path). (`RegressionReport` docs carry the full case.) (038c201)
+  its seed path). (`RegressionReport` docs carry the full case.) (ecd6186)
 - `RegressionSuite::run` returns `RegressionReport` instead of `()`.
   Deliberately NOT `#[must_use]`, so existing `suite.run();` statements keep
   compiling unchanged under `-D warnings`. A tail-position call in a `-> ()`
   function (`fn f() { suite.run() }`, no semicolon) does break, with E0308.
-  (038c201)
+  (ecd6186)
 - A seed directory that exists but cannot be scanned (unreadable, or a path
   that is not a directory) is now a panic under every expectation, including
   `.allow_empty_corpus()`. It was previously indistinguishable from an empty
   corpus. This is what makes the WASI `..` case fail loudly instead of green.
-  (038c201)
+  (ecd6186)
 
 #### Semver-checks result
 
@@ -277,35 +277,35 @@ read the green semver-checks run as a licence to ship this as 0.1.1.
   have different causes and different fixes. `n` counts what the suite actually
   replays (dotfiles, `*.md` and `*.txt` are already filtered out), so a
   `README.md` in the corpus directory cannot inflate it — the mistake most
-  hand-rolled seed counters in the workspace make. (038c201)
+  hand-rolled seed counters in the workspace make. (ecd6186)
 - `RegressionSuite::allow_empty_corpus()` — explicit opt-in to the permissive
   behaviour, for a crate that genuinely has no corpus yet. Tolerates an absent
-  or empty directory; still fails on an unreadable one. (038c201)
+  or empty directory; still fails on an unreadable one. (ecd6186)
 - `RegressionSuite::min_seeds(0)` — distinct from `allow_empty_corpus()`: the
   directory must exist, but may hold no seeds. For a deliberately-empty corpus
   (zenflate's one open repro needs a ~19 MB input, gated by a unit test
-  instead) whose directory must not silently disappear. (038c201)
+  instead) whose directory must not silently disappear. (ecd6186)
 - `RegressionReport`, returned by `run()`: `seeds_replayed()`, `targets()`,
   `invocations()`, `seed_paths()`, `seed_dir()`, plus `Display` and `Debug`.
   Callers no longer have to re-implement the seed filter to count the corpus —
   twelve repos had grown a hand-rolled counter, eight of them a byte-identical
-  copy of the same 25-line helper. (038c201)
+  copy of the same 25-line helper. (ecd6186)
 - 9 further unit tests (15 total) covering the undeclared/absent/unreadable/
   empty/short cases, report counts, expectation ordering, and the
-  `README.md`-counted-as-a-seed trap. (038c201)
+  `README.md`-counted-as-a-seed trap. (ecd6186)
 
 #### Docs
 - README gained the seed-expectation table (five corpus states x four
   expectations), the zenjxl-decoder WASI case that motivated the change, and
   the `min_seeds(0)` vs `allow_empty_corpus()` distinction. The old one-line
   "a missing or empty seed dir is a no-op" is gone — it described behaviour
-  that no longer exists. (038c201)
+  that no longer exists. (ecd6186)
 
 ### [0.1.0] - 2026-05-27
 
 #### Added
 - Initial `zenutils-fuzz` crate: a fuzz-regression seed-corpus runner
   (`RegressionSuite`) moved from the un-versioned `zen-fuzz-regress` helper
-  (2712fe2). Walks `fuzz/regression/*` and feeds every seed through every
+  (4f83130). Walks `fuzz/regression/*` and feeds every seed through every
   registered fuzz-target entry point; a panic surfaces seed path + target name.
   Ships with 6 unit tests covering no-op/empty/recursion/meta-skip/panic paths.
