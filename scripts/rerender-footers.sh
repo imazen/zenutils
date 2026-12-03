@@ -47,8 +47,8 @@ claimed_elsewhere() {
 changed=0; same=0; skipped=0; repos=()
 for root in "${roots[@]}"; do
   while IFS= read -r readme; do
-    case "$readme" in *--*/*|*/target/*|*/node_modules/*) continue ;; esac
-    grep -q '^## Image tech I maintain' "$readme" || continue
+    case "$readme" in *--*/*|*/target/*|*/node_modules/*|*/_dbg/*|*/retired/*) continue ;; esac
+    grep -qE '^## (Image tech I maintain|Part of the Imazen Ecosystem)' "$readme" || continue
     dir=$(dirname "$readme")
     top=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)
     if [ -n "$top" ] && claimed_elsewhere "$top"; then
@@ -76,7 +76,8 @@ for root in "${roots[@]}"; do
       rm -f "$tmp"
     fi
   done < <(find "$root" -maxdepth 4 -name 'README.md' -not -path '*/target/*' \
-             -not -path '*/node_modules/*' -not -path '*/.git/*' 2>/dev/null)
+             -not -path '*/node_modules/*' -not -path '*/.git/*' \
+             -not -path '*/_dbg/*' -not -path '*/retired/*' 2>/dev/null)
 done
 
 echo "---"
