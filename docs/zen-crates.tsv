@@ -36,7 +36,7 @@ zenpdf	codecs	https://github.com/imazen/zenextras	PDF page renderer via hayro wi
 zensvg	codecs	https://github.com/imazen/zenextras	SVG render + lossless optimization (in zenextras)	3	evolving	mit-apache	safe,x86,arm,wasm,semver
 zenjp2	codecs	https://github.com/imazen/zenextras	JPEG 2000 decoder via hayro (in zenextras)	3	evolving	mit-apache	safe,x86,arm,wasm,semver
 zenraw	codecs	https://github.com/imazen/zenraw	Camera RAW/DNG decoder, linear f32 output	3	evolving	agpl-commercial	safe,x86,arm,wasm,semver
-ultrahdr	codecs	https://github.com/imazen/ultrahdr	Ultra HDR (JPEG + gain map) math, metadata, tone mapping	2	evolving	apache	safe,no_std,x86,arm,wasm,semver
+ultrahdr	codecs	https://github.com/imazen/ultrahdr	Ultra HDR (JPEG + gain map) math, metadata, tone mapping (wrapping zenpixels/zencodec)	3	evolving	apache	safe,no_std,x86,arm,wasm,semver
 zenjpegai	codecs	https://github.com/imazen/zenjpegai	JPEG AI (ISO/IEC 6048-1) learned image codec in safe Rust	3	research	agpl-commercial	safe,x86,arm
 zenjpegxs	codecs	https://github.com/imazen/zenjpegxs	Pure-Rust JPEG XS codec	3	research	agpl-commercial	safe,x86,arm
 zencoolchic	codecs	https://github.com/imazen/zencoolchic	Pure-Rust Cool-chic neural image codec	4	research	agpl-commercial	safe,x86,arm
