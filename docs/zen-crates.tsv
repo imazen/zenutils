@@ -64,6 +64,7 @@ zenpixels-convert	color	https://github.com/imazen/zenpixels	Transfer-aware pixel
 linear-srgb	color	https://github.com/imazen/linear-srgb	Fast linear<->sRGB conversion (f32/f64/u8/u16) with SIMD	1	settled	mit-apache	safe,no_std,x86,arm,wasm,semver
 garb	color	https://github.com/imazen/garb	SIMD pixel format conversions (swizzle, depth, layout)	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
 zenyuv	color	https://github.com/imazen/zenjpeg	SIMD-optimized YUV<->RGB color matrix conversion (BT.601/709/2020) (in zenjpeg)	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
+lcms	color	https://github.com/imazen/lcms	Color management (ICC v2/v4 profiles and transforms) in safe Rust, bit-exact Little CMS 2.20 port	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
 zenpipe	framework	https://github.com/imazen/zenpipe	Streaming pull-based pixel pipeline, zero materialization	1	evolving	agpl-commercial	safe,no_std,x86,arm,wasm,semver
 zencodec	framework	https://github.com/imazen/zencodec	Shared encode/decode traits, metadata, resource limits	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
 zencodecs	framework	https://github.com/imazen/zenpipe	Unified format detection + codec dispatch registry (in zenpipe)	1	evolving	agpl-commercial	safe,no_std,x86,arm,wasm,semver
