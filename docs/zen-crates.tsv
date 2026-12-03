@@ -48,7 +48,7 @@ zenavif-serialize	internals	https://github.com/imazen/zenavif	AVIF container ser
 zenav1-svt	internals	https://github.com/imazen/zenav1-svt	Safe Rust AV1 encoder, an algorithm-for-algorithm port of SVT-AV1	1	evolving	agpl-commercial	safe,x86,arm,wasm,semver
 zenav1-aom	internals	https://github.com/imazen/zenav1-aom	Pure-Rust libaom: AV1 encoder and decoder validated against C libaom	3	research	agpl-commercial	safe,x86,arm
 jxl-gpu	internals	https://github.com/imazen/jxl-gpu	GPU JPEG XL encoding kernels via CubeCL	4	research	agpl-commercial	x86
-zenflate	compression	https://github.com/imazen/zenflate	Pure-Rust DEFLATE/zlib/gzip, streaming + parallel	1	evolving	agpl-commercial	safe,no_std,fuzz,x86,arm,wasm,semver
+zenflate	compression	https://github.com/imazen/zenflate	Pure-Rust DEFLATE/zlib/gzip, streaming + parallel	1	evolving	mit-apache	safe,no_std,fuzz,x86,arm,wasm,semver
 zenzop	compression	https://github.com/imazen/zenzop	Faster Zopfli fork with ECT-derived optimizations	3	evolving	apache	safe,x86,arm,wasm,semver
 zenzstd	compression	https://github.com/imazen/zenzstd	Pure-Rust Zstandard, forbid(unsafe), no_std+alloc	1	evolving	mit	safe,no_std,fuzz,x86,arm,wasm,semver
 zenhash	compression	https://github.com/imazen/zenhash	xxHash 3 with forbid(unsafe_code)	1	settled	mit-apache	safe,no_std,x86,arm,wasm,semver
