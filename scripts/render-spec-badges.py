@@ -5,66 +5,18 @@ Produces dark, light, and CSS-adaptive (prefers-color-scheme) SVGs for hosting
 at https://www.imazen.io/badges/<crate>{,-dark,-light}.svg.
 
 Usage:
-  scripts/render-spec-badges.py --out DIR [--palette forest|rainforest|aurora|jade] [--crate NAME] [--tsv PATH]
+  scripts/render-spec-badges.py --out DIR [--palette jade|peacock|malachite|viridian|lagoon|sapphire] [--crate NAME] [--tsv PATH]
 """
 import argparse
 import html
 import json
 from pathlib import Path
 
-# Artistic palettes: (tier1_dark_bg, tier1_dark_lbl, tier1_light_bg, tier1_light_fg,
-#                     safety_dark_bg, safety_dark_lbl, safety_light_bg, safety_light_fg,
-#                     api_evol_dark_bg, api_evol_dark_lbl, api_evol_light_bg, api_evol_light_fg,
-#                     qa_dark_bg, qa_dark_lbl, qa_light_bg, qa_light_fg,
-#                     rays_tier1)
+# Bold, sophisticated artistic palettes — all green-to-go on Imazen-Supported,
+# uniform calm blue license shading (C1 zenjxl-decoder style), WCAG-AA+ contrast.
 PALETTES = {
-    "forest": {
-        "name": "Enchanted Forest & Abyssal Teal",
-        "t1": ("#047857", "#a7f3d0", "#d1fae5", "#065f46"),
-        "t2": ("#0f766e", "#99f6e4", "#ccfbf1", "#115e59"),
-        "t3": ("#475569", "#cbd5e1", "#f1f5f9", "#334155"),
-        "t4": ("#57534e", "#d6d3d1", "#f5f5f4", "#44403c"),
-        "safety": ("#0e4f63", "#99f6e4", "#cffafe", "#155e75"),
-        "api_evol": ("#1e3a5f", "#bae6fd", "#dbeafe", "#1e3a8a"),
-        "api_sett": ("#065f46", "#a7f3d0", "#dcfce7", "#166534"),
-        "qa": ("#162231", "#8ba3bc", "#f1f5f9", "#334155"),
-        "rays_t1": ("#10b981", "#0d9488", "#38bdf8"),
-        "rays_t2": ("#14b8a6", "#0ea5e9", "#60a5fa"),
-        "rays_t3": ("#64748b", "#94a3b8", "#38bdf8"),
-        "rays_t4": ("#78716c", "#a8a29e", "#57534e"),
-    },
-    "rainforest": {
-        "name": "Pacific Rainforest & Petrol Blue",
-        "t1": ("#15803d", "#bbf7d0", "#dcfce7", "#14532d"),
-        "t2": ("#0f5c6e", "#a5f3fc", "#cffafe", "#164e63"),
-        "t3": ("#475569", "#cbd5e1", "#f1f5f9", "#334155"),
-        "t4": ("#57534e", "#d6d3d1", "#f5f5f4", "#44403c"),
-        "safety": ("#0f5c6e", "#a5f3fc", "#cffafe", "#164e63"),
-        "api_evol": ("#1b4965", "#bae6fd", "#e0f2fe", "#0c4a6e"),
-        "api_sett": ("#166534", "#bbf7d0", "#dcfce7", "#14532d"),
-        "qa": ("#1b263b", "#94a3b8", "#f1f5f9", "#334155"),
-        "rays_t1": ("#22c55e", "#14b8a6", "#0ea5e9"),
-        "rays_t2": ("#14b8a6", "#0ea5e9", "#38bdf8"),
-        "rays_t3": ("#64748b", "#94a3b8", "#0ea5e9"),
-        "rays_t4": ("#78716c", "#a8a29e", "#57534e"),
-    },
-    "aurora": {
-        "name": "Aurora Pine & Twilight Indigo",
-        "t1": ("#065f46", "#a7f3d0", "#d1fae5", "#064e3b"),
-        "t2": ("#0e525c", "#99f6e4", "#ccfbf1", "#134e4a"),
-        "t3": ("#475569", "#cbd5e1", "#f1f5f9", "#334155"),
-        "t4": ("#57534e", "#d6d3d1", "#f5f5f4", "#44403c"),
-        "safety": ("#0e525c", "#99f6e4", "#ccfbf1", "#115e59"),
-        "api_evol": ("#283663", "#c7d2fe", "#e0e7ff", "#312e81"),
-        "api_sett": ("#065f46", "#a7f3d0", "#d1fae5", "#064e3b"),
-        "qa": ("#182132", "#94a3b8", "#f1f5f9", "#334155"),
-        "rays_t1": ("#34d399", "#2dd4bf", "#818cf8"),
-        "rays_t2": ("#2dd4bf", "#38bdf8", "#818cf8"),
-        "rays_t3": ("#64748b", "#94a3b8", "#818cf8"),
-        "rays_t4": ("#78716c", "#a8a29e", "#57534e"),
-    },
     "jade": {
-        "name": "Mineral Jade & Deep Cerulean",
+        "name": "1. Mineral Jade & Deep Cerulean (Default)",
         "t1": ("#046c4e", "#a7f3d0", "#d1fae5", "#064e3b"),
         "t2": ("#0c4a6e", "#bae6fd", "#e0f2fe", "#0c4a6e"),
         "t3": ("#475569", "#cbd5e1", "#f1f5f9", "#334155"),
@@ -78,6 +30,81 @@ PALETTES = {
         "rays_t3": ("#64748b", "#94a3b8", "#60a5fa"),
         "rays_t4": ("#78716c", "#a8a29e", "#57534e"),
     },
+    "peacock": {
+        "name": "2. Jewel Peacock & Electric Cobalt",
+        "t1": ("#059669", "#d1fae5", "#d1fae5", "#065f46"),
+        "t2": ("#0284c7", "#e0f2fe", "#e0f2fe", "#075985"),
+        "t3": ("#475569", "#cbd5e1", "#f1f5f9", "#334155"),
+        "t4": ("#57534e", "#d6d3d1", "#f5f5f4", "#44403c"),
+        "safety": ("#0284c7", "#e0f2fe", "#e0f2fe", "#0369a1"),
+        "api_evol": ("#1d4ed8", "#dbeafe", "#dbeafe", "#1e40af"),
+        "api_sett": ("#047857", "#d1fae5", "#d1fae5", "#065f46"),
+        "qa": ("#1e293b", "#94a3b8", "#f1f5f9", "#334155"),
+        "rays_t1": ("#34d399", "#22d3ee", "#60a5fa"),
+        "rays_t2": ("#22d3ee", "#3b82f6", "#818cf8"),
+        "rays_t3": ("#64748b", "#94a3b8", "#38bdf8"),
+        "rays_t4": ("#78716c", "#a8a29e", "#57534e"),
+    },
+    "malachite": {
+        "name": "3. Malachite & Royal Amethyst",
+        "t1": ("#059669", "#d1fae5", "#d1fae5", "#065f46"),
+        "t2": ("#0d9488", "#ccfbf1", "#ccfbf1", "#115e59"),
+        "t3": ("#475569", "#cbd5e1", "#f1f5f9", "#334155"),
+        "t4": ("#57534e", "#d6d3d1", "#f5f5f4", "#44403c"),
+        "safety": ("#0d9488", "#ccfbf1", "#ccfbf1", "#0f766e"),
+        "api_evol": ("#4f46e5", "#e0e7ff", "#e0e7ff", "#3730a3"),
+        "api_sett": ("#047857", "#d1fae5", "#d1fae5", "#065f46"),
+        "qa": ("#251a4a", "#c4b5fd", "#f3e8ff", "#4c1d95"),
+        "rays_t1": ("#10b981", "#06b6d4", "#a78bfa"),
+        "rays_t2": ("#14b8a6", "#6366f1", "#c084fc"),
+        "rays_t3": ("#64748b", "#94a3b8", "#a78bfa"),
+        "rays_t4": ("#78716c", "#a8a29e", "#57534e"),
+    },
+    "viridian": {
+        "name": "4. Botanical Viridian & Ultramarine",
+        "t1": ("#15803d", "#dcfce7", "#dcfce7", "#14532d"),
+        "t2": ("#0369a1", "#e0f2fe", "#e0f2fe", "#0c4a6e"),
+        "t3": ("#475569", "#cbd5e1", "#f1f5f9", "#334155"),
+        "t4": ("#57534e", "#d6d3d1", "#f5f5f4", "#44403c"),
+        "safety": ("#0369a1", "#e0f2fe", "#e0f2fe", "#0c4a6e"),
+        "api_evol": ("#3730a3", "#e0e7ff", "#e0e7ff", "#312e81"),
+        "api_sett": ("#15803d", "#dcfce7", "#dcfce7", "#14532d"),
+        "qa": ("#172554", "#93c5fd", "#eff6ff", "#1e3a8a"),
+        "rays_t1": ("#4ade80", "#38bdf8", "#818cf8"),
+        "rays_t2": ("#38bdf8", "#6366f1", "#a5b4fc"),
+        "rays_t3": ("#64748b", "#94a3b8", "#818cf8"),
+        "rays_t4": ("#78716c", "#a8a29e", "#57534e"),
+    },
+    "lagoon": {
+        "name": "5. Luminous Lagoon & Imperial Violet",
+        "t1": ("#059669", "#d1fae5", "#d1fae5", "#065f46"),
+        "t2": ("#0e7490", "#cffafe", "#cffafe", "#155e75"),
+        "t3": ("#475569", "#cbd5e1", "#f1f5f9", "#334155"),
+        "t4": ("#57534e", "#d6d3d1", "#f5f5f4", "#44403c"),
+        "safety": ("#0e7490", "#cffafe", "#cffafe", "#155e75"),
+        "api_evol": ("#6d28d9", "#ede9fe", "#ede9fe", "#5b21b6"),
+        "api_sett": ("#047857", "#d1fae5", "#d1fae5", "#065f46"),
+        "qa": ("#1e1b4b", "#a5b4fc", "#eef2ff", "#312e81"),
+        "rays_t1": ("#34d399", "#2dd4bf", "#c084fc"),
+        "rays_t2": ("#2dd4bf", "#818cf8", "#c084fc"),
+        "rays_t3": ("#64748b", "#94a3b8", "#c084fc"),
+        "rays_t4": ("#78716c", "#a8a29e", "#57534e"),
+    },
+    "sapphire": {
+        "name": "6. Alpine Emerald & Bright Sapphire",
+        "t1": ("#047857", "#d1fae5", "#d1fae5", "#064e3b"),
+        "t2": ("#0284c7", "#e0f2fe", "#e0f2fe", "#075985"),
+        "t3": ("#475569", "#cbd5e1", "#f1f5f9", "#334155"),
+        "t4": ("#57534e", "#d6d3d1", "#f5f5f4", "#44403c"),
+        "safety": ("#0077b6", "#caf0f8", "#e0f2fe", "#023e8a"),
+        "api_evol": ("#2563eb", "#dbeafe", "#dbeafe", "#1d4ed8"),
+        "api_sett": ("#059669", "#d1fae5", "#d1fae5", "#065f46"),
+        "qa": ("#0f2942", "#90e0ef", "#f0f9ff", "#0c4a6e"),
+        "rays_t1": ("#22c55e", "#00b4d8", "#60a5fa"),
+        "rays_t2": ("#00b4d8", "#3b82f6", "#93c5fd"),
+        "rays_t3": ("#64748b", "#94a3b8", "#60a5fa"),
+        "rays_t4": ("#78716c", "#a8a29e", "#57534e"),
+    },
 }
 
 TIER_LABELS = {
@@ -88,8 +115,8 @@ TIER_LABELS = {
 }
 
 LICENSE_LABELS = {
-    "agpl-commercial": "AGPL-3.0 OR COMMERCIAL-PERMISSIVE ($1+)",
-    "mit-apache-opt-agpl": "MIT/APACHE · OPT AGPL OR COMMERCIAL-PERMISSIVE ($1+)",
+    "agpl-commercial": "COMMERCIAL-PERMISSIVE ($1+) OR AGPL-3.0",
+    "mit-apache-opt-agpl": "MIT/APACHE · OPT COMMERCIAL-PERMISSIVE ($1+) OR AGPL-3.0",
     "mit-apache": "MIT OR APACHE-2.0",
     "apache": "APACHE-2.0",
     "mit": "MIT",
@@ -130,8 +157,7 @@ def parse_registry(tsv_path: Path):
 
 
 def ray_polygon(vx: float, vy: float, x_bot_l: float, x_bot_r: float, height: float) -> str:
-    """Compute a ray trapezoid projecting upward from virtual vertex (vx, vy) below y=height."""
-    # Line from (vx, vy) through (xb, height) hits y=0 at x_top = vx + (xb - vx) * (vy / (vy - height))
+    """Compute a crisp diverging light-ray trapezoid radiating from virtual vertex (vx, vy) below y=height."""
     scale = vy / (vy - height)
     x_top_l = vx + (x_bot_l - vx) * scale
     x_top_r = vx + (x_bot_r - vx) * scale
@@ -176,7 +202,6 @@ def build_segments(row, palette_key: str):
 
     lic_val = LICENSE_LABELS.get(row["license"], row["license"].upper())
 
-    # Uniform C1 zenjxl-decoder shading for ALL licenses (calm sky-blue on slate in dark, cobalt on ice in light)
     segs = [
         {
             "lbl": "IMAZEN-SUPPORTED",
@@ -238,21 +263,24 @@ def build_segments(row, palette_key: str):
     for s in segs:
         w_lbl = est_width(s["lbl"], 8.3, 0.9)
         w_val = est_width(s["val"], 11.3, 0.25)
-        s["w"] = int(max(w_lbl, w_val) + 34)
+        s["w"] = int(max(w_lbl, w_val) + 36)
     return segs, rays
 
 
-def render_c1(row, theme: str = "dark", palette_key: str = "forest") -> str:
-    """Style C1 with fanning light-ray left accent, green-to-go Imazen-Supported, uniform blue license shading."""
+def render_c1(row, theme: str = "dark", palette_key: str = "jade") -> str:
+    """Style C1 with thinner, wider-angle diverging left rays, green-to-go tiers, uniform blue license shading."""
     segs, rays = build_segments(row, palette_key)
-    height, slant, gap, radius = 44, 13, 3, 5
-    # Virtual vertex far below-left so the 3 rays converge downward and fan gracefully upward
-    vx, vy = -12.0, 148.0
-    # Three rays: closer together at the bottom, spreading apart and tilting progressively more toward the top
-    # Bottom intervals: [1.0..6.5], [9.0..14.0], [16.5..21.0]
-    # Top ends of ray 3 reach ~35.2, so first segment starts at lb=25, lt=25+14=39 (clean gap after ray 3!)
-    stripe_w = 26
-    first_slant = 14  # matches ray 3's slope closely so the transition looks optically seamless
+    height, slant, gap, radius = 44, 15, 3, 5
+
+    # Closer virtual vertex (-8, 88) creates dramatic angular fan & wider spread from bottom to top:
+    # scale = 88 / (88 - 44) = 2.0 (x_top = vx + 2*(x_bot - vx))
+    # Ray 1 (steep):   bot [1.0..3.0]   -> top [10.0..14.0]  (dx = +9..+11)
+    # Ray 2 (mid):     bot [6.2..8.3]   -> top [20.4..24.6]  (dx = +14.2..+16.3)
+    # Ray 3 (swept):   bot [11.8..14.0] -> top [31.6..36.0]  (dx = +19.8..+22.0)
+    # First segment starts right after Ray 3 with matching crisp angle: lb=18, lt=18+22=40!
+    vx, vy = -8.0, 88.0
+    stripe_w = 19
+    first_slant = 22
 
     total_w = stripe_w + sum(s["w"] for s in segs) + gap * (len(segs) - 1)
     title = f"{row['name']} — {segs[0]['lbl']} {segs[0]['val']} | {segs[1]['val']} | {segs[2]['lbl']} {segs[2]['val']} | {segs[4]['val']}"
@@ -294,11 +322,11 @@ def render_c1(row, theme: str = "dark", palette_key: str = "forest") -> str:
     chassis_attr = 'class="chassis"' if is_auto else f'fill="{"#f8fafc" if is_light else "#0b1320"}"'
     parts.append(f'    <rect x="0" y="0" width="{total_w}" height="{height}" {chassis_attr}/>')
 
-    # Three diverging rays from distant vertex (-12, 148): closer at bottom, wider & fanning at top
+    # Three thin, boldly diverging rays radiating upward from (-8, 88)
     r1, r2, r3 = rays
-    parts.append(f'    <polygon points="{ray_polygon(vx, vy, 0.5, 6.2, height)}" fill="{r1}"/>')
-    parts.append(f'    <polygon points="{ray_polygon(vx, vy, 8.6, 13.6, height)}" fill="{r2}"/>')
-    parts.append(f'    <polygon points="{ray_polygon(vx, vy, 16.0, 20.5, height)}" fill="{r3}"/>')
+    parts.append(f'    <polygon points="{ray_polygon(vx, vy, 1.0, 3.0, height)}" fill="{r1}"/>')
+    parts.append(f'    <polygon points="{ray_polygon(vx, vy, 6.2, 8.3, height)}" fill="{r2}"/>')
+    parts.append(f'    <polygon points="{ray_polygon(vx, vy, 11.8, 14.0, height)}" fill="{r3}"/>')
 
     x = stripe_w
     for i, s in enumerate(segs):
@@ -339,7 +367,7 @@ def main():
     ap = argparse.ArgumentParser(description="Generate Imazen static SVG spec plates from zen-crates.tsv")
     ap.add_argument("--tsv", type=Path, default=here.parent / "docs" / "zen-crates.tsv")
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--palette", choices=list(PALETTES.keys()), default="forest")
+    ap.add_argument("--palette", choices=list(PALETTES.keys()), default="jade")
     ap.add_argument("--crate", help="Render only one crate")
     args = ap.parse_args()
 

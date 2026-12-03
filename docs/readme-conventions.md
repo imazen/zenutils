@@ -205,7 +205,10 @@ them in that order, above the fold, before anything else.
 <!-- crates.io:skip-end -->
 
 ## License & Support
-<canonical block from docs/license-templates/ — always absolute GitHub LICENSE URLs>
+<canonical block from docs/license-templates/ — Commercial permissive ($1+) before AGPL-3.0, always absolute GitHub LICENSE URLs>
+
+### Production Supply Chain
+<non-dev [dependencies] breakdown generated/checked via scripts/audit-prod-deps.py: Imazen-maintained vs audited external deps and why we trust (or flag caveats on) each>
 
 ## Part of the Imazen Ecosystem    <- rendered footer (always last)
 ```
