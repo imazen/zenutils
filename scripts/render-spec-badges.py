@@ -172,9 +172,14 @@ def build_segments(row, palette_key: str):
     rays = pal[f"rays_t{tier}"]
     qa_set = set(row["qa"])
 
-    safety_val = "100% SAFE RUST" if "safe" in qa_set else "PURE RUST"
-    if "no_std" in qa_set and "safe" not in qa_set:
+    if "safe" in qa_set and "no_std" in qa_set:
+        safety_val = "100% SAFE RUST · NO_STD"
+    elif "safe" in qa_set:
+        safety_val = "100% SAFE RUST"
+    elif "no_std" in qa_set:
         safety_val = "NO_STD RUST"
+    else:
+        safety_val = "PURE RUST"
 
     s_dark_bg, s_dark_lbl, s_light_bg, s_light_fg = pal["safety"]
     if "safe" not in qa_set:
@@ -189,15 +194,21 @@ def build_segments(row, palette_key: str):
     else:
         a_dark_bg, a_dark_lbl, a_light_bg, a_light_fg = "#44403c", "#d6d3d1", "#e7e5e4", "#44403c"
 
-    qa_tokens = []
-    if "fuzz" in qa_set:
-        qa_tokens.append("FUZZED")
-    if "no_std" in qa_set:
-        qa_tokens.append("NO_STD")
+    # OS & Targets cell (fuzzing moves to a dedicated standard badge button)
+    explicit_os = [o for o in ("linux", "mac", "win") if o in qa_set]
+    if explicit_os:
+        os_names = {"linux": "LINUX", "mac": "MAC", "win": "WIN"}
+        os_part = "/".join(os_names[o] for o in explicit_os)
+    elif "x86" in qa_set or "arm" in qa_set:
+        os_part = "LINUX/MAC/WIN"
+    else:
+        os_part = ""
     targets = [t.upper() for t in ("x86", "arm", "wasm") if t in qa_set]
-    if targets:
-        qa_tokens.append("/".join(targets))
-    qa_val = " · ".join(qa_tokens) if qa_tokens else "TESTED"
+    tgt_part = "/".join(targets)
+    if os_part and tgt_part:
+        qa_val = f"{os_part} · {tgt_part}"
+    else:
+        qa_val = os_part or tgt_part or "CROSS-PLATFORM"
     q_dark_bg, q_dark_lbl, q_light_bg, q_light_fg = pal["qa"]
 
     lic_val = LICENSE_LABELS.get(row["license"], row["license"].upper())
@@ -237,7 +248,7 @@ def build_segments(row, palette_key: str):
             "hatch": row["api"] == "research",
         },
         {
-            "lbl": "QA & TARGETS",
+            "lbl": "OS & TARGETS",
             "val": qa_val,
             "dark_bg": q_dark_bg,
             "dark_lbl": q_dark_lbl,
@@ -267,7 +278,7 @@ def build_segments(row, palette_key: str):
     return segs, rays
 
 
-def render_c1(row, theme: str = "dark", palette_key: str = "jade") -> str:
+def render_c1(row, theme: str = "dark", palette_key: str = "viridian") -> str:
     """Style C1 with thinner, wider-angle diverging left rays, green-to-go tiers, uniform blue license shading."""
     segs, rays = build_segments(row, palette_key)
     height, slant, gap, radius = 44, 15, 3, 5
@@ -367,7 +378,7 @@ def main():
     ap = argparse.ArgumentParser(description="Generate Imazen static SVG spec plates from zen-crates.tsv")
     ap.add_argument("--tsv", type=Path, default=here.parent / "docs" / "zen-crates.tsv")
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--palette", choices=list(PALETTES.keys()), default="jade")
+    ap.add_argument("--palette", choices=list(PALETTES.keys()), default="viridian")
     ap.add_argument("--crate", help="Render only one crate")
     args = ap.parse_args()
 

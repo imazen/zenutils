@@ -95,7 +95,7 @@ how-far	tools	https://github.com/imazen/how-far	Cooperative cancellation and pro
 how-far-really	tools	https://github.com/imazen/how-far	Progress-check cadence tuning and measurement (in how-far)	1	evolving	mit-apache	safe,x86,arm,semver
 whereat	tools	https://github.com/lilith/whereat	Lightweight error-location tracking, no_std	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
 zenbench	tools	https://github.com/imazen/zenbench	Interleaved microbenchmarking with paired statistics	1	evolving	mit-apache	safe,x86,arm,semver
-winarm-cpufeatures	tools	https://github.com/imazen/winarm-cpufeatures	AArch64 CPU feature detection for Windows on ARM	1	settled	mit-apache	arm,semver
+winarm-cpufeatures	tools	https://github.com/imazen/winarm-cpufeatures	AArch64 CPU feature detection for Windows on ARM	1	settled	mit-apache	win,arm,semver
 cargo-copter	tools	https://github.com/imazen/cargo-copter	Test reverse-deps against multiple crate versions	2	evolving	mit-apache	safe,x86,arm,semver
 cargo-read	tools	https://github.com/imazen/cargo-read	Crate source, README and API structure at a glance	2	evolving	mit-apache	safe,x86,arm,semver
 imi	tools	https://github.com/imazen/imi	Image toolkit CLI	3	evolving	agpl-commercial	safe,x86,arm
