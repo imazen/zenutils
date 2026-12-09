@@ -11,7 +11,14 @@
 #   5: tier      Imazen Support Tier: 1 (Core) | 2 (Active) | 3 (Best-Effort) | 4 (Research/Internal)
 #   6: api       API Semver axis: settled | evolving | research
 #   7: license   agpl-commercial | mit-apache | mit-apache-opt-agpl | bsd | apache | mit | mpl | agpl
-#   8: qa        comma-separated verified flags: safe,no_std,fuzz,x86,arm,wasm,semver
+#   8: qa        comma-separated verified flags: forbid,safe,c,asm,unsafe,nonrust,no_std,fuzz,x86,arm,wasm,semver
+#                Safety flags describe the DEFAULT build and drive the plate's SAFETY box
+#                (scripts/render-spec-badges.py safety_label):
+#                  forbid  #![forbid(unsafe_code)] unconditionally   -> UNSAFE FORBIDDEN / 100% SAFE RUST
+#                  safe    forbid in the default build only        -> DEFAULT SAFETY / 100% SAFE RUST
+#                  otherwise the first of: c (compiles/links C/C++) -> RUST + C(++), asm -> RUST + ASM,
+#                  unsafe (own code uses unsafe) -> MIXED-SAFETY RUST, none -> UNCHECKED RUST
+#                  nonrust (corpora, Python, JS)                -> no SAFETY box
 #
 # Archived / superseded (excluded from active crosslinks — do not link archived repos):
 #   errat       -> superseded by whereat
@@ -21,88 +28,88 @@
 # (fax/tiff/weezl/rawloader/jxl-oxide/rust-rgb/aom-decoder-rs/mozjpeg-rs/dssim/moxcms)
 # are intentionally excluded.
 # Every repo linked here MUST be public and unarchived. Re-verify with: scripts/check-crosslink-targets.sh
-zenjpeg	codecs	https://github.com/imazen/zenjpeg	Pure-Rust JPEG encoder/decoder with perceptual optimization	1	evolving	agpl-commercial	safe,no_std,fuzz,x86,arm,wasm,semver
-zenpng	codecs	https://github.com/imazen/zenpng	PNG codec with zenflate compression and palette quantization	1	evolving	agpl-commercial	safe,no_std,fuzz,x86,arm,wasm,semver
-zenwebp	codecs	https://github.com/imazen/zenwebp	Pure-Rust WebP, lossy and lossless, with SIMD	1	evolving	agpl-commercial	safe,no_std,fuzz,x86,arm,wasm,semver
-zengif	codecs	https://github.com/imazen/zengif	Zero-trust GIF codec with streaming and animation	1	evolving	mit-apache-opt-agpl	safe,no_std,fuzz,x86,arm,wasm,semver
+zenjpeg	codecs	https://github.com/imazen/zenjpeg	Pure-Rust JPEG encoder/decoder with perceptual optimization	1	evolving	agpl-commercial	safe,forbid,no_std,fuzz,x86,arm,wasm,semver
+zenpng	codecs	https://github.com/imazen/zenpng	PNG codec with zenflate compression and palette quantization	1	evolving	agpl-commercial	safe,forbid,no_std,fuzz,x86,arm,wasm,semver
+zenwebp	codecs	https://github.com/imazen/zenwebp	Pure-Rust WebP, lossy and lossless, with SIMD	1	evolving	agpl-commercial	safe,forbid,no_std,fuzz,x86,arm,wasm,semver
+zengif	codecs	https://github.com/imazen/zengif	Zero-trust GIF codec with streaming and animation	1	evolving	mit-apache-opt-agpl	safe,forbid,no_std,fuzz,x86,arm,wasm,semver
 zenavif	codecs	https://github.com/imazen/zenavif	AVIF codec built on rav1d-safe and zenav1-svt	1	evolving	agpl-commercial	safe,no_std,fuzz,x86,arm,wasm,semver
-zenjxl	codecs	https://github.com/imazen/zenjxl	JPEG XL encode + decode with zencodec traits	1	evolving	agpl-commercial	safe,no_std,x86,arm,wasm,semver
+zenjxl	codecs	https://github.com/imazen/zenjxl	JPEG XL encode + decode with zencodec traits	1	evolving	agpl-commercial	safe,forbid,no_std,x86,arm,wasm,semver
 zenjxl-decoder	codecs	https://github.com/imazen/zenjxl-decoder	Pure-Rust JPEG XL decoder with multi-arch SIMD (may upstream to jxl-rs ~2027-2028)	2	evolving	bsd	safe,no_std,fuzz,x86,arm,wasm,semver
-jxl-encoder	codecs	https://github.com/imazen/jxl-encoder	Pure-Rust JPEG XL encoder (modular + VarDCT)	1	evolving	agpl-commercial	safe,no_std,x86,arm,wasm,semver
-zenbitmaps	codecs	https://github.com/imazen/zenbitmaps	PNM/PAM/PFM, BMP, farbfeld, QOI, TGA, Radiance HDR	1	evolving	mit-apache	safe,no_std,fuzz,x86,arm,wasm,semver
-heic	codecs	https://github.com/imazen/heic	Pure-Rust HEIC/HEIF decoder with SIMD	3	evolving	agpl-commercial	safe,x86,arm,wasm,semver
-zentiff	codecs	https://github.com/imazen/zenextras	TIFF decoding and encoding with zenpixels integration (in zenextras)	2	evolving	agpl-commercial	safe,x86,arm,wasm,semver
-zenpdf	codecs	https://github.com/imazen/zenextras	PDF page renderer via hayro with page selection and render bounds (in zenextras)	3	evolving	agpl-commercial	safe,x86,arm,wasm,semver
-zensvg	codecs	https://github.com/imazen/zenextras	SVG render + lossless optimization (in zenextras)	3	evolving	mit-apache	safe,x86,arm,wasm,semver
-zenjp2	codecs	https://github.com/imazen/zenextras	JPEG 2000 decoder via hayro (in zenextras)	3	evolving	mit-apache	safe,x86,arm,wasm,semver
-zenraw	codecs	https://github.com/imazen/zenraw	Camera RAW/DNG decoder, linear f32 output	3	evolving	agpl-commercial	safe,x86,arm,wasm,semver
-ultrahdr	codecs	https://github.com/imazen/ultrahdr	Ultra HDR (JPEG + gain map) math, metadata, tone mapping (wrapping zenpixels/zencodec)	3	evolving	apache	safe,no_std,x86,arm,wasm,semver
-zenjpegai	codecs	https://github.com/imazen/zenjpegai	JPEG AI (ISO/IEC 6048-1) learned image codec in safe Rust	3	research	agpl-commercial	safe,x86,arm
-zenjpegxs	codecs	https://github.com/imazen/zenjpegxs	Pure-Rust JPEG XS codec	3	research	agpl-commercial	safe,x86,arm
-zencoolchic	codecs	https://github.com/imazen/zencoolchic	Pure-Rust Cool-chic neural image codec	4	research	agpl-commercial	safe,x86,arm
-zenrav1e	internals	https://github.com/imazen/zenrav1e	AV1 still/animated image encoder (rav1e fork)	3	evolving	agpl-commercial	x86,arm,wasm,semver
+jxl-encoder	codecs	https://github.com/imazen/jxl-encoder	Pure-Rust JPEG XL encoder (modular + VarDCT)	1	evolving	agpl-commercial	safe,forbid,no_std,x86,arm,wasm,semver
+zenbitmaps	codecs	https://github.com/imazen/zenbitmaps	PNM/PAM/PFM, BMP, farbfeld, QOI, TGA, Radiance HDR	1	evolving	mit-apache	safe,forbid,no_std,fuzz,x86,arm,wasm,semver
+heic	codecs	https://github.com/imazen/heic	Pure-Rust HEIC/HEIF decoder with SIMD	3	evolving	agpl-commercial	safe,forbid,x86,arm,wasm,semver
+zentiff	codecs	https://github.com/imazen/zenextras	TIFF decoding and encoding with zenpixels integration (in zenextras)	2	evolving	agpl-commercial	safe,forbid,x86,arm,wasm,semver
+zenpdf	codecs	https://github.com/imazen/zenextras	PDF page renderer via hayro with page selection and render bounds (in zenextras)	3	evolving	agpl-commercial	safe,forbid,x86,arm,wasm,semver
+zensvg	codecs	https://github.com/imazen/zenextras	SVG render + lossless optimization (in zenextras)	3	evolving	mit-apache	safe,forbid,x86,arm,wasm,semver
+zenjp2	codecs	https://github.com/imazen/zenextras	JPEG 2000 decoder via hayro (in zenextras)	3	evolving	mit-apache	safe,forbid,x86,arm,wasm,semver
+zenraw	codecs	https://github.com/imazen/zenraw	Camera RAW/DNG decoder, linear f32 output	3	evolving	agpl-commercial	safe,forbid,x86,arm,wasm,semver
+ultrahdr	codecs	https://github.com/imazen/ultrahdr	Ultra HDR (JPEG + gain map) math, metadata, tone mapping (wrapping zenpixels/zencodec)	3	evolving	apache	safe,forbid,no_std,x86,arm,wasm,semver
+zenjpegai	codecs	https://github.com/imazen/zenjpegai	JPEG AI (ISO/IEC 6048-1) learned image codec in safe Rust	3	research	agpl-commercial	safe,forbid,x86,arm
+zenjpegxs	codecs	https://github.com/imazen/zenjpegxs	Pure-Rust JPEG XS codec	3	research	agpl-commercial	safe,forbid,x86,arm
+zencoolchic	codecs	https://github.com/imazen/zencoolchic	Pure-Rust Cool-chic neural image codec	4	research	agpl-commercial	safe,forbid,x86,arm
+zenrav1e	internals	https://github.com/imazen/zenrav1e	AV1 still/animated image encoder (rav1e fork)	3	evolving	agpl-commercial	unsafe,x86,arm,wasm,semver
 rav1d-safe	internals	https://github.com/imazen/rav1d-safe	Safe SIMD AV1 decoder (rav1d fork, no C FFI)	1	evolving	agpl-commercial	safe,no_std,fuzz,x86,arm,wasm,semver
-zenravif	internals	https://github.com/imazen/cavif-rs	AVIF encoder with still image, animation, HDR, and metadata support	4	research	agpl-commercial	x86,arm
+zenravif	internals	https://github.com/imazen/cavif-rs	AVIF encoder with still image, animation, HDR, and metadata support	4	research	agpl-commercial	asm,x86,arm
 zenavif-parse	internals	https://github.com/imazen/zenavif	Zero-copy AVIF/ISOBMFF container parser (in zenavif)	1	evolving	mpl	fuzz,x86,arm,wasm,semver
-zenavif-serialize	internals	https://github.com/imazen/zenavif	AVIF container serializer (HEIF/MIAF muxer) (in zenavif)	1	evolving	bsd	safe,no_std,x86,arm,wasm,semver
-zenav1-svt	internals	https://github.com/imazen/zenav1-svt	Safe Rust AV1 encoder, an algorithm-for-algorithm port of SVT-AV1	1	evolving	agpl-commercial	safe,x86,arm,wasm,semver
-zenav1-aom	internals	https://github.com/imazen/zenav1-aom	Pure-Rust libaom: AV1 encoder and decoder validated against C libaom	3	research	agpl-commercial	safe,x86,arm
-jxl-gpu	internals	https://github.com/imazen/jxl-gpu	GPU JPEG XL encoding kernels via CubeCL	4	research	agpl-commercial	x86
-zenflate	compression	https://github.com/imazen/zenflate	Pure-Rust DEFLATE/zlib/gzip, streaming + parallel	1	evolving	mit-apache	safe,no_std,fuzz,x86,arm,wasm,semver
-zenzop	compression	https://github.com/imazen/zenzop	Faster Zopfli fork with ECT-derived optimizations	3	evolving	apache	safe,x86,arm,wasm,semver
-zenzstd	compression	https://github.com/imazen/zenzstd	Pure-Rust Zstandard, forbid(unsafe), no_std+alloc	1	evolving	mit	safe,no_std,fuzz,x86,arm,wasm,semver
-zenhash	compression	https://github.com/imazen/zenhash	xxHash 3 with forbid(unsafe_code)	1	settled	mit-apache	safe,no_std,x86,arm,wasm,semver
+zenavif-serialize	internals	https://github.com/imazen/zenavif	AVIF container serializer (HEIF/MIAF muxer) (in zenavif)	1	evolving	bsd	safe,forbid,no_std,x86,arm,wasm,semver
+zenav1-svt	internals	https://github.com/imazen/zenav1-svt	Safe Rust AV1 encoder, an algorithm-for-algorithm port of SVT-AV1	1	evolving	agpl-commercial	safe,forbid,x86,arm,wasm,semver
+zenav1-aom	internals	https://github.com/imazen/zenav1-aom	Pure-Rust libaom: AV1 encoder and decoder validated against C libaom	3	research	agpl-commercial	safe,forbid,x86,arm
+jxl-gpu	internals	https://github.com/imazen/jxl-gpu	GPU JPEG XL encoding kernels via CubeCL	4	research	agpl-commercial	unsafe,x86
+zenflate	compression	https://github.com/imazen/zenflate	Pure-Rust DEFLATE/zlib/gzip, streaming + parallel	1	evolving	mit-apache	safe,forbid,no_std,fuzz,x86,arm,wasm,semver
+zenzop	compression	https://github.com/imazen/zenzop	Faster Zopfli fork with ECT-derived optimizations	3	evolving	apache	safe,forbid,x86,arm,wasm,semver
+zenzstd	compression	https://github.com/imazen/zenzstd	Pure-Rust Zstandard, forbid(unsafe), no_std+alloc	1	evolving	mit	safe,forbid,no_std,fuzz,x86,arm,wasm,semver
+zenhash	compression	https://github.com/imazen/zenhash	xxHash 3 with forbid(unsafe_code)	1	settled	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
 zenresize	process	https://github.com/imazen/zenresize	Resampling with 31 filters, streaming, SIMD	1	evolving	agpl-commercial	safe,no_std,fuzz,x86,arm,wasm,semver
-zenquant	process	https://github.com/imazen/zenquant	Perceptual palette quantizer in OKLab	1	evolving	agpl-commercial	safe,no_std,x86,arm,wasm,semver
-zenblend	process	https://github.com/imazen/zenblend	Porter-Duff + artistic blends on premultiplied linear f32	2	evolving	agpl-commercial	safe,no_std,x86,arm,wasm,semver
-zenfilters	process	https://github.com/imazen/zenpipe	Photo adjustments on planar Oklab f32 with SIMD (in zenpipe)	2	evolving	agpl-commercial	safe,no_std,x86,arm,wasm,semver
-zensally	process	https://github.com/imazen/zensally	Face detection + saliency maps for smart cropping	2	evolving	agpl-commercial	safe,x86,arm,wasm,semver
-zentone	process	https://github.com/imazen/zentone	HDR->SDR tone-mapping curves + gain-map splitter	2	evolving	agpl-commercial	safe,no_std,x86,arm,wasm,semver
-zensr	process	https://github.com/imazen/zensr	Super-resolution and JPEG artifact repair for web images	3	research	agpl-commercial	safe,x86,arm
-zenpixels	color	https://github.com/imazen/zenpixels	Pixel format/descriptor/buffer interchange types	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
-zenpixels-convert	color	https://github.com/imazen/zenpixels	Transfer-aware pixel conversion + gamut mapping	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
-linear-srgb	color	https://github.com/imazen/linear-srgb	Fast linear<->sRGB conversion (f32/f64/u8/u16) with SIMD	1	settled	mit-apache	safe,no_std,x86,arm,wasm,semver
-garb	color	https://github.com/imazen/garb	SIMD pixel format conversions (swizzle, depth, layout)	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
-zenyuv	color	https://github.com/imazen/zenjpeg	SIMD-optimized YUV<->RGB color matrix conversion (BT.601/709/2020) (in zenjpeg)	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
-lcms	color	https://github.com/imazen/lcms	Color management (ICC v2/v4 profiles and transforms) in safe Rust, bit-exact Little CMS 2.20 port	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
-zenpipe	framework	https://github.com/imazen/zenpipe	Streaming pull-based pixel pipeline, zero materialization	1	evolving	agpl-commercial	safe,no_std,x86,arm,wasm,semver
-zencodec	framework	https://github.com/imazen/zencodec	Shared encode/decode traits, metadata, resource limits	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
-zencodecs	framework	https://github.com/imazen/zenpipe	Unified format detection + codec dispatch registry (in zenpipe)	1	evolving	agpl-commercial	safe,no_std,x86,arm,wasm,semver
-zenlayout	framework	https://github.com/imazen/zenpipe	Resize/crop geometry with constraint modes + orientation (in zenpipe)	1	evolving	agpl-commercial	safe,no_std,x86,arm,wasm,semver
-zennode	framework	https://github.com/imazen/zennode	Self-documenting node graph definitions	2	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
-zenwasm	framework	https://github.com/imazen/zenwasm	WASM module hosting (wasmtime cdylib + host loader)	2	evolving	agpl-commercial	x86,arm,semver
-zentract	framework	https://github.com/imazen/zentract	ONNX inference plugin system (tract-onnx via dlopen)	3	evolving	agpl-commercial	x86,arm,semver
-zensim	metrics	https://github.com/imazen/zensim	Fast psychovisual image similarity in XYB	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
-zensim-regress	metrics	https://github.com/imazen/zensim	Visual regression testing harness built on zensim (in zensim)	2	evolving	mit-apache	safe,x86,arm,semver
-fast-ssim2	metrics	https://github.com/imazen/fast-ssim2	Fast SSIMULACRA2 with SIMD	1	settled	bsd	safe,x86,arm,wasm,semver
-butteraugli	metrics	https://github.com/imazen/butteraugli	Butteraugli perceptual image difference	1	settled	bsd	safe,x86,arm,wasm,semver
-zenmetrics	metrics	https://github.com/imazen/zenmetrics	GPU metric crates + zen-metrics CLI + zenfleet job system	3	evolving	agpl-commercial	x86,arm
-resamplescope-rs	metrics	https://github.com/imazen/resamplescope-rs	Resampling filter analysis + visualization	4	research	agpl	safe,x86,arm
+zenquant	process	https://github.com/imazen/zenquant	Perceptual palette quantizer in OKLab	1	evolving	agpl-commercial	safe,forbid,no_std,x86,arm,wasm,semver
+zenblend	process	https://github.com/imazen/zenblend	Porter-Duff + artistic blends on premultiplied linear f32	2	evolving	agpl-commercial	safe,forbid,no_std,x86,arm,wasm,semver
+zenfilters	process	https://github.com/imazen/zenpipe	Photo adjustments on planar Oklab f32 with SIMD (in zenpipe)	2	evolving	agpl-commercial	safe,forbid,no_std,x86,arm,wasm,semver
+zensally	process	https://github.com/imazen/zensally	Face detection + saliency maps for smart cropping	2	evolving	agpl-commercial	safe,forbid,x86,arm,wasm,semver
+zentone	process	https://github.com/imazen/zentone	HDR->SDR tone-mapping curves + gain-map splitter	2	evolving	agpl-commercial	safe,forbid,no_std,x86,arm,wasm,semver
+zensr	process	https://github.com/imazen/zensr	Super-resolution and JPEG artifact repair for web images	3	research	agpl-commercial	safe,forbid,x86,arm
+zenpixels	color	https://github.com/imazen/zenpixels	Pixel format/descriptor/buffer interchange types	1	evolving	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
+zenpixels-convert	color	https://github.com/imazen/zenpixels	Transfer-aware pixel conversion + gamut mapping	1	evolving	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
+linear-srgb	color	https://github.com/imazen/linear-srgb	Fast linear<->sRGB conversion (f32/f64/u8/u16) with SIMD	1	settled	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
+garb	color	https://github.com/imazen/garb	SIMD pixel format conversions (swizzle, depth, layout)	1	evolving	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
+zenyuv	color	https://github.com/imazen/zenjpeg	SIMD-optimized YUV<->RGB color matrix conversion (BT.601/709/2020) (in zenjpeg)	1	evolving	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
+lcms	color	https://github.com/imazen/lcms	Color management (ICC v2/v4 profiles and transforms) in safe Rust, bit-exact Little CMS 2.20 port	1	evolving	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
+zenpipe	framework	https://github.com/imazen/zenpipe	Streaming pull-based pixel pipeline, zero materialization	1	evolving	agpl-commercial	safe,forbid,no_std,x86,arm,wasm,semver
+zencodec	framework	https://github.com/imazen/zencodec	Shared encode/decode traits, metadata, resource limits	1	evolving	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
+zencodecs	framework	https://github.com/imazen/zenpipe	Unified format detection + codec dispatch registry (in zenpipe)	1	evolving	agpl-commercial	safe,forbid,no_std,x86,arm,wasm,semver
+zenlayout	framework	https://github.com/imazen/zenpipe	Resize/crop geometry with constraint modes + orientation (in zenpipe)	1	evolving	agpl-commercial	safe,forbid,no_std,x86,arm,wasm,semver
+zennode	framework	https://github.com/imazen/zennode	Self-documenting node graph definitions	2	evolving	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
+zenwasm	framework	https://github.com/imazen/zenwasm	WASM module hosting (wasmtime cdylib + host loader)	2	evolving	agpl-commercial	unsafe,x86,arm,semver
+zentract	framework	https://github.com/imazen/zentract	ONNX inference plugin system (tract-onnx via dlopen)	3	evolving	agpl-commercial	unsafe,x86,arm,semver
+zensim	metrics	https://github.com/imazen/zensim	Fast psychovisual image similarity in XYB	1	evolving	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
+zensim-regress	metrics	https://github.com/imazen/zensim	Visual regression testing harness built on zensim (in zensim)	2	evolving	mit-apache	safe,forbid,x86,arm,semver
+fast-ssim2	metrics	https://github.com/imazen/fast-ssim2	Fast SSIMULACRA2 with SIMD	1	settled	bsd	safe,forbid,x86,arm,wasm,semver
+butteraugli	metrics	https://github.com/imazen/butteraugli	Butteraugli perceptual image difference	1	settled	bsd	x86,arm,wasm,semver
+zenmetrics	metrics	https://github.com/imazen/zenmetrics	GPU metric crates + zen-metrics CLI + zenfleet job system	3	evolving	agpl-commercial	unsafe,x86,arm
+resamplescope-rs	metrics	https://github.com/imazen/resamplescope-rs	Resampling filter analysis + visualization	4	research	agpl	safe,forbid,x86,arm
 squintly	metrics	https://github.com/imazen/squintly	Browser-based pairwise psychovisual data collection	4	research	mit-apache	x86,arm
 codec-eval	metrics	https://github.com/imazen/codec-eval	Codec evaluation harnesses and comparison tools	4	research	mit-apache	x86,arm
-zenanalyze	ml	https://github.com/imazen/zenanalyze	Image-feature extraction for adaptive codec decisions	1	evolving	agpl-commercial	safe,no_std,x86,arm,wasm,semver
-zenpredict	ml	https://github.com/imazen/zenanalyze	Zero-copy MLP runtime + ZNPR model parser	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
-zenpicker	ml	https://github.com/imazen/zenanalyze	Codec-family meta-picker over zenpredict	1	evolving	agpl-commercial	safe,no_std,x86,arm,wasm,semver
-zenanalyze-api	ml	https://github.com/imazen/zenanalyze	Version-unifying feature contract (Request/Offer) shared across the picker tree (in zenanalyze)	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
-imazen-26	corpora	https://github.com/imazen/imazen-26	The imazen-26 image corpus: provenance manifests, canonical split, variant-set registry, generation tooling	1	evolving	mit-apache	x86,arm
-codec-corpus	corpora	https://github.com/imazen/codec-corpus	Runtime API for downloading and caching codec test-image datasets	3	settled	apache	safe,x86,arm,semver
-all-the-images	corpora	https://github.com/imazen/all-the-images	Reproducible multi-codec test corpus	4	research	mit-apache	x86,arm
-zentrain-corpus	corpora	https://github.com/imazen/zentrain-corpus	Frozen training corpus for the codec pickers	4	research	mit-apache	x86,arm
-archmage	tools	https://github.com/imazen/archmage	Safe SIMD dispatch via CPU capability tokens	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
-magetypes	tools	https://github.com/imazen/archmage	Shared SIMD primitive types for archmage	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
-magemath	tools	https://github.com/imazen/archmage	SIMD transcendentals for archmage/magetypes (no_std+std)	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
-enough	tools	https://github.com/imazen/enough	Cooperative cancellation tokens	1	settled	mit-apache	safe,no_std,x86,arm,wasm,semver
-how-far	tools	https://github.com/imazen/how-far	Cooperative cancellation and progress for library code	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
-how-far-really	tools	https://github.com/imazen/how-far	Progress-check cadence tuning and measurement (in how-far)	1	evolving	mit-apache	safe,x86,arm,semver
-whereat	tools	https://github.com/lilith/whereat	Lightweight error-location tracking, no_std	1	evolving	mit-apache	safe,no_std,x86,arm,wasm,semver
+zenanalyze	ml	https://github.com/imazen/zenanalyze	Image-feature extraction for adaptive codec decisions	1	evolving	agpl-commercial	safe,forbid,no_std,x86,arm,wasm,semver
+zenpredict	ml	https://github.com/imazen/zenanalyze	Zero-copy MLP runtime + ZNPR model parser	1	evolving	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
+zenpicker	ml	https://github.com/imazen/zenanalyze	Codec-family meta-picker over zenpredict	1	evolving	agpl-commercial	safe,forbid,no_std,x86,arm,wasm,semver
+zenanalyze-api	ml	https://github.com/imazen/zenanalyze	Version-unifying feature contract (Request/Offer) shared across the picker tree (in zenanalyze)	1	evolving	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
+imazen-26	corpora	https://github.com/imazen/imazen-26	The imazen-26 image corpus: provenance manifests, canonical split, variant-set registry, generation tooling	1	evolving	mit-apache	nonrust,x86,arm
+codec-corpus	corpora	https://github.com/imazen/codec-corpus	Runtime API for downloading and caching codec test-image datasets	3	settled	apache	safe,forbid,x86,arm,semver
+all-the-images	corpora	https://github.com/imazen/all-the-images	Reproducible multi-codec test corpus	4	research	mit-apache	nonrust,x86,arm
+zentrain-corpus	corpora	https://github.com/imazen/zentrain-corpus	Frozen training corpus for the codec pickers	4	research	mit-apache	nonrust,x86,arm
+archmage	tools	https://github.com/imazen/archmage	Safe SIMD dispatch via CPU capability tokens	1	evolving	mit-apache	unsafe,no_std,x86,arm,wasm,semver
+magetypes	tools	https://github.com/imazen/archmage	Shared SIMD primitive types for archmage	1	evolving	mit-apache	unsafe,no_std,x86,arm,wasm,semver
+magemath	tools	https://github.com/imazen/archmage	SIMD transcendentals for archmage/magetypes (no_std+std)	1	evolving	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
+enough	tools	https://github.com/imazen/enough	Cooperative cancellation tokens	1	settled	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
+how-far	tools	https://github.com/imazen/how-far	Cooperative cancellation and progress for library code	1	evolving	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
+how-far-really	tools	https://github.com/imazen/how-far	Progress-check cadence tuning and measurement (in how-far)	1	evolving	mit-apache	safe,forbid,x86,arm,semver
+whereat	tools	https://github.com/lilith/whereat	Lightweight error-location tracking, no_std	1	evolving	mit-apache	no_std,x86,arm,wasm,semver
 zenbench	tools	https://github.com/imazen/zenbench	Interleaved microbenchmarking with paired statistics	1	evolving	mit-apache	safe,x86,arm,semver
-winarm-cpufeatures	tools	https://github.com/imazen/winarm-cpufeatures	AArch64 CPU feature detection for Windows on ARM	1	settled	mit-apache	win,arm,semver
-cargo-copter	tools	https://github.com/imazen/cargo-copter	Test reverse-deps against multiple crate versions	2	evolving	mit-apache	safe,x86,arm,semver
-cargo-read	tools	https://github.com/imazen/cargo-read	Crate source, README and API structure at a glance	2	evolving	mit-apache	safe,x86,arm,semver
-imi	tools	https://github.com/imazen/imi	Image toolkit CLI	3	evolving	agpl-commercial	safe,x86,arm
-zenutils	tools	https://github.com/imazen/zenutils	Shared dev-time helpers: public-API snapshots, fuzz-regression runner, README tooling	4	evolving	mit-apache	safe,x86,arm
-cargo-superwork	tools	https://github.com/imazen/cargo-superwork	Multi-repo Rust workspace manager	4	evolving	mit	safe,x86,arm
-crate-mcp	tools	https://github.com/imazen/crate-mcp	MCP server for Rust crate lookups	4	research	mit-apache	safe,x86,arm
-efficient-ui	tools	https://github.com/imazen/efficient-ui	Zero-dependency UI components: image compare, bench charts	4	research	mit-apache	x86,arm
-org-watch	tools	https://github.com/imazen/org-watch	Email alerts when anyone else acts on an imazen repository	4	research	mit-apache	x86
-imageflow	products	https://github.com/imazen/imageflow	High-performance image processing engine for servers, .NET, Node, Go, and Rust	1	settled	agpl-commercial	x86,arm,semver
+winarm-cpufeatures	tools	https://github.com/imazen/winarm-cpufeatures	AArch64 CPU feature detection for Windows on ARM	1	settled	mit-apache	unsafe,win,arm,semver
+cargo-copter	tools	https://github.com/imazen/cargo-copter	Test reverse-deps against multiple crate versions	2	evolving	mit-apache	c,x86,arm,semver
+cargo-read	tools	https://github.com/imazen/cargo-read	Crate source, README and API structure at a glance	2	evolving	mit-apache	safe,forbid,x86,arm,semver
+imi	tools	https://github.com/imazen/imi	Image toolkit CLI	3	evolving	agpl-commercial	safe,forbid,x86,arm
+zenutils	tools	https://github.com/imazen/zenutils	Shared dev-time helpers: public-API snapshots, fuzz-regression runner, README tooling	4	evolving	mit-apache	safe,forbid,x86,arm
+cargo-superwork	tools	https://github.com/imazen/cargo-superwork	Multi-repo Rust workspace manager	4	evolving	mit	safe,forbid,x86,arm
+crate-mcp	tools	https://github.com/imazen/crate-mcp	MCP server for Rust crate lookups	4	research	mit-apache	safe,forbid,x86,arm
+efficient-ui	tools	https://github.com/imazen/efficient-ui	Zero-dependency UI components: image compare, bench charts	4	research	mit-apache	nonrust,x86,arm
+org-watch	tools	https://github.com/imazen/org-watch	Email alerts when anyone else acts on an imazen repository	4	research	mit-apache	nonrust,x86
+imageflow	products	https://github.com/imazen/imageflow	High-performance image processing engine for servers, .NET, Node, Go, and Rust	1	settled	agpl-commercial	c,x86,arm,semver

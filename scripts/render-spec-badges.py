@@ -6,7 +6,7 @@ at https://www.imazen.io/badges/<crate>{,-dark,-light}.svg.
 
 Two responsive layouts inside every SVG (@media max-width: 540px):
   - Wide (> 540px):
-      IMAZEN SUPPORT | SAFETY (100% SAFE RUST) | SEMVER API | LINUX/MAC/WIN (X86/ARM/WASM) | LICENSE (COMMERCIAL-PERMISSIVE ($1+) OR AGPL-3.0)
+      IMAZEN SUPPORT | UNSAFE FORBIDDEN (100% SAFE RUST) | SEMVER API | LINUX/MAC/WIN (X86/ARM/WASM) | LICENSE (COMMERCIAL-PERMISSIVE ($1+) OR AGPL-3.0)
   - Compact (<= 540px, nested <svg> with tighter padding & larger fonts):
       Same first 4 columns with larger text + tighter padding, and for dual-licensed crates:
       CHOOSE BETWEEN AGPL-3.0 AND / COMMERCIAL-PERMISSIVE ($1+)
@@ -116,6 +116,34 @@ def ray_polygon(vx: float, vy: float, x_bot_l: float, x_bot_r: float, height: fl
     return f"{x_top_l:.1f},0 {x_top_r:.1f},0 {x_bot_r:.1f},{height} {x_bot_l:.1f},{height}"
 
 
+def safety_label(qa_set):
+    """(label, value, is_safe) for the SAFETY box, or None to omit it.
+
+    Driven by qa flags describing the crate's DEFAULT build:
+      forbid  -> #![forbid(unsafe_code)] unconditionally (no feature lifts it)
+      safe    -> forbid(unsafe_code) in the default build; opt-in features may lift it
+    Only when neither applies, the first matching of:
+      c       -> default build compiles or links C/C++
+      asm     -> default build assembles hand-written assembly
+      unsafe  -> the crate's own default-build code contains unsafe
+      (none)  -> no unsafe used, but not compiler-enforced
+    nonrust   -> not a Rust crate (corpora, Python, JS): no SAFETY box.
+    """
+    if "nonrust" in qa_set:
+        return None
+    if "forbid" in qa_set:
+        return ("UNSAFE FORBIDDEN", "100% SAFE RUST", True)
+    if "safe" in qa_set:
+        return ("DEFAULT SAFETY", "100% SAFE RUST", True)
+    if "c" in qa_set:
+        return ("SAFETY", "RUST + C(++)", False)
+    if "asm" in qa_set:
+        return ("SAFETY", "RUST + ASM", False)
+    if "unsafe" in qa_set:
+        return ("SAFETY", "MIXED-SAFETY RUST", False)
+    return ("SAFETY", "UNCHECKED RUST", False)
+
+
 def build_base_segments(row, palette_key: str):
     pal = PALETTES[palette_key]
     tier = row["tier"]
@@ -124,10 +152,12 @@ def build_base_segments(row, palette_key: str):
     rays = pal[f"rays_t{tier}"]
     qa_set = set(row["qa"])
 
-    safety_val = "100% SAFE RUST" if "safe" in qa_set else "PURE RUST"
-    s_dark_bg, s_dark_lbl, s_light_bg, s_light_fg = pal["safety"]
-    if "safe" not in qa_set:
-        s_dark_bg, s_dark_lbl, s_light_bg, s_light_fg = "#334155", "#cbd5e1", "#e2e8f0", "#334155"
+    safety = safety_label(qa_set)
+    if safety:
+        safety_lbl, safety_val, safety_ok = safety
+        s_dark_bg, s_dark_lbl, s_light_bg, s_light_fg = pal["safety"]
+        if not safety_ok:
+            s_dark_bg, s_dark_lbl, s_light_bg, s_light_fg = "#334155", "#cbd5e1", "#e2e8f0", "#334155"
 
     api_val = row["api"].upper()
     if row["api"] == "settled":
@@ -164,13 +194,6 @@ def build_base_segments(row, palette_key: str):
             "hatch": True,
         },
         {
-            "w_lbl": "SAFETY", "w_val": safety_val,
-            "n_lbl": "SAFETY", "n_val": safety_val,
-            "dark_bg": s_dark_bg, "dark_lbl": s_dark_lbl, "dark_val": "#ffffff",
-            "light_bg": s_light_bg, "light_lbl": s_light_fg, "light_val": s_light_fg,
-            "hatch": False,
-        },
-        {
             "w_lbl": "SEMVER API", "w_val": api_val,
             "n_lbl": "SEMVER API", "n_val": api_val,
             "dark_bg": a_dark_bg, "dark_lbl": a_dark_lbl, "dark_val": "#ffffff",
@@ -192,6 +215,15 @@ def build_base_segments(row, palette_key: str):
             "hatch": False,
         },
     ]
+    if safety:
+        segs.insert(1, {
+            "role": "safety",
+            "w_lbl": safety_lbl, "w_val": safety_val,
+            "n_lbl": safety_lbl, "n_val": safety_val,
+            "dark_bg": s_dark_bg, "dark_lbl": s_dark_lbl, "dark_val": "#ffffff",
+            "light_bg": s_light_bg, "light_lbl": s_light_fg, "light_val": s_light_fg,
+            "hatch": False,
+        })
     return segs, rays
 
 
@@ -280,7 +312,9 @@ def render_c1(row, theme: str = "dark", palette_key: str = "viridian") -> str:
     wide_w, wide_lines = render_layout_body(segs, rays, "wide", theme, "pclip", "pHatch")
     comp_w, comp_lines = render_layout_body(segs, rays, "compact", theme, "cclip", "cHatch")
     height = 44
-    title = f"{row['name']} — IMAZEN SUPPORT {segs[0]['w_val']} | {segs[1]['w_val']} | SEMVER API {segs[2]['w_val']} | {segs[3]['w_lbl']} {segs[3]['w_val']} | {segs[4]['w_val']}"
+    title = f"{row['name']} — " + " | ".join(
+        f"{s['w_lbl']} {s['w_val']}" if s is not segs[-1] else s["w_val"] for s in segs
+    )
 
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {wide_w} {height}" width="{wide_w}" height="{height}" role="img">',
