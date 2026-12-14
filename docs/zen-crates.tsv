@@ -43,7 +43,7 @@ zenpdf	codecs	https://github.com/imazen/zenextras	PDF page renderer via hayro wi
 zensvg	codecs	https://github.com/imazen/zenextras	SVG render + lossless optimization (in zenextras)	3	evolving	mit-apache	safe,forbid,x86,arm,wasm,semver
 zenjp2	codecs	https://github.com/imazen/zenextras	JPEG 2000 decoder via hayro (in zenextras)	3	evolving	mit-apache	safe,forbid,x86,arm,wasm,semver
 zenraw	codecs	https://github.com/imazen/zenraw	Camera RAW/DNG decoder, linear f32 output	3	evolving	agpl-commercial	safe,forbid,x86,arm,wasm,semver
-ultrahdr	codecs	https://github.com/imazen/ultrahdr	Ultra HDR (JPEG + gain map) math, metadata, tone mapping (wrapping zenpixels/zencodec)	3	evolving	apache	safe,forbid,no_std,x86,arm,wasm,semver
+ultrahdr	codecs	https://github.com/imazen/ultrahdr	Ultra HDR JPEG encoder/decoder (ultrahdr-rs); gain-map core is ultrahdr-core	3	evolving	agpl-commercial	safe,forbid,x86,arm,wasm,semver
 zenjpegai	codecs	https://github.com/imazen/zenjpegai	JPEG AI (ISO/IEC 6048-1) learned image codec in safe Rust	3	research	agpl-commercial	safe,forbid,x86,arm
 zenjpegxs	codecs	https://github.com/imazen/zenjpegxs	Pure-Rust JPEG XS codec	3	research	agpl-commercial	safe,forbid,x86,arm
 zencoolchic	codecs	https://github.com/imazen/zencoolchic	Pure-Rust Cool-chic neural image codec	4	research	agpl-commercial	safe,forbid,x86,arm
@@ -52,6 +52,7 @@ rav1d-safe	internals	https://github.com/imazen/rav1d-safe	Safe SIMD AV1 decoder 
 zenravif	internals	https://github.com/imazen/cavif-rs	AVIF encoder with still image, animation, HDR, and metadata support	4	research	agpl-commercial	asm,x86,arm
 zenavif-parse	internals	https://github.com/imazen/zenavif	Zero-copy AVIF/ISOBMFF container parser (in zenavif)	1	evolving	mpl	fuzz,x86,arm,wasm,semver
 zenavif-serialize	internals	https://github.com/imazen/zenavif	AVIF container serializer (HEIF/MIAF muxer) (in zenavif)	1	evolving	bsd	safe,forbid,no_std,x86,arm,wasm,semver
+ultrahdr-core	internals	https://github.com/imazen/ultrahdr	Ultra HDR gain-map math, tone mapping and metadata (in ultrahdr; no codec deps)	3	evolving	apache	safe,forbid,no_std,x86,arm,wasm,semver
 zenav1-svt	internals	https://github.com/imazen/zenav1-svt	Safe Rust AV1 encoder, an algorithm-for-algorithm port of SVT-AV1	1	evolving	agpl-commercial	safe,forbid,x86,arm,wasm,semver
 zenav1-aom	internals	https://github.com/imazen/zenav1-aom	Pure-Rust libaom: AV1 encoder and decoder validated against C libaom	3	research	agpl-commercial	safe,forbid,x86,arm
 jxl-gpu	internals	https://github.com/imazen/jxl-gpu	GPU JPEG XL encoding kernels via CubeCL	4	research	agpl-commercial	unsafe,x86
