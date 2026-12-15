@@ -46,6 +46,7 @@ zenraw	codecs	https://github.com/imazen/zenraw	Camera RAW/DNG decoder, linear f3
 ultrahdr	codecs	https://github.com/imazen/ultrahdr	Ultra HDR JPEG encoder/decoder (ultrahdr-rs); gain-map core is ultrahdr-core	3	evolving	agpl-commercial	safe,forbid,x86,arm,wasm,semver
 zenjpegai	codecs	https://github.com/imazen/zenjpegai	JPEG AI (ISO/IEC 6048-1) learned image codec in safe Rust	3	research	agpl-commercial	safe,forbid,x86,arm
 zenjpegxs	codecs	https://github.com/imazen/zenjpegxs	Pure-Rust JPEG XS codec	3	research	agpl-commercial	safe,forbid,x86,arm
+webpx	codecs	https://github.com/imazen/webpx	libwebp (C) bindings with the zencodec API; new projects should use zenwebp	3	evolving	mit-apache	c,fuzz,x86,arm,semver
 zencoolchic	codecs	https://github.com/imazen/zencoolchic	Pure-Rust Cool-chic neural image codec	4	research	agpl-commercial	safe,forbid,x86,arm
 zenrav1e	internals	https://github.com/imazen/zenrav1e	AV1 still/animated image encoder (rav1e fork)	3	evolving	agpl-commercial	unsafe,x86,arm,wasm,semver
 rav1d-safe	internals	https://github.com/imazen/rav1d-safe	Safe SIMD AV1 decoder (rav1d fork, no C FFI)	1	evolving	agpl-commercial	safe,no_std,fuzz,x86,arm,wasm,semver
