@@ -60,6 +60,7 @@ jxl-gpu	internals	https://github.com/imazen/jxl-gpu	GPU JPEG XL encoding kernels
 zenflate	compression	https://github.com/imazen/zenflate	Pure-Rust DEFLATE/zlib/gzip, streaming + parallel	1	evolving	mit-apache	safe,forbid,no_std,fuzz,x86,arm,wasm,semver
 zenzop	compression	https://github.com/imazen/zenzop	Faster Zopfli fork with ECT-derived optimizations	3	evolving	apache	safe,forbid,x86,arm,wasm,semver
 zenzstd	compression	https://github.com/imazen/zenzstd	Pure-Rust Zstandard, forbid(unsafe), no_std+alloc	1	evolving	mit	safe,forbid,no_std,fuzz,x86,arm,wasm,semver
+zenlz4	compression	https://github.com/imazen/zenlz4	Pure-Rust LZ4 block and frame codec, forbid(unsafe), zero deps	1	evolving	mit	safe,forbid,no_std,x86,arm,wasm,semver
 zenhash	compression	https://github.com/imazen/zenhash	xxHash 3 with forbid(unsafe_code)	1	settled	mit-apache	safe,forbid,no_std,x86,arm,wasm,semver
 zenresize	process	https://github.com/imazen/zenresize	Resampling with 31 filters, streaming, SIMD	1	evolving	agpl-commercial	safe,no_std,fuzz,x86,arm,wasm,semver
 zenquant	process	https://github.com/imazen/zenquant	Perceptual palette quantizer in OKLab	1	evolving	agpl-commercial	safe,forbid,no_std,x86,arm,wasm,semver
