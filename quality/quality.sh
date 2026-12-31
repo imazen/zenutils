@@ -14,6 +14,7 @@
 #   clippy    rustc+clippy warning census (json -> per-lint counts)
 #   exposure  api-report.py: surface size, YAGNI/exposure flags, orphans
 #   docs      check-stale-docs.py: dead links/refs/recipes in *.md
+#   leaks     check-leaks.py: explicit leak APIs, unbounded statics, cycles, threads
 #   unused    cargo shear (or machete): unused dependencies
 #   deny      cargo deny check: advisories + dup versions (needs deny.toml)
 #   typos     typos-cli on tracked text (needs _typos.toml or typos config)
@@ -101,6 +102,15 @@ python3 "$HERE/api-report.py" "$ROOT" 2>/dev/null | tail -40 || \
 sec "docs — dead references"
 python3 "$HERE/check-stale-docs.py" "$ROOT" --quiet 2>/dev/null | tail -8 || \
   note "check-stale-docs.py failed"
+
+sec "leaks — static leak screening"
+if python3 "$HERE/check-leaks.py" --root "$ROOT" --quiet 2>/dev/null | tail -25; then
+  leak_hits=$(python3 "$HERE/check-leaks.py" --root "$ROOT" --json 2>/dev/null \
+    | python3 -c 'import json,sys; print(json.load(sys.stdin).get("strict_hits", "?"))' 2>/dev/null || echo "?")
+  summary="$summary leaks:${leak_hits}"
+else
+  note "check-leaks.py failed"
+fi
 
 sec "unused deps"
 if cargo shear --version >/dev/null 2>&1; then

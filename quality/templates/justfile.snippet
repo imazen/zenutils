@@ -37,6 +37,11 @@ docs-check *flags:
     @q="{{QUALITY}}"; [ -d "$q" ] || q="{{justfile_directory()}}/.quality-kit/quality"; \
     python3 "$q/check-stale-docs.py" "{{justfile_directory()}}" {{flags}}
 
+# Static leak screening only (explicit leak APIs, unbounded statics, cycles, threads).
+leaks-check *flags:
+    @q="{{QUALITY}}"; [ -d "$q" ] || q="{{justfile_directory()}}/.quality-kit/quality"; \
+    python3 "$q/check-leaks.py" --root "{{justfile_directory()}}" {{flags}}
+
 # Statement coverage for the default-feature test suite (llvm-cov).
 # Advisory: informs refactoring risk, does not gate. Writes lcov.info.
 coverage:
