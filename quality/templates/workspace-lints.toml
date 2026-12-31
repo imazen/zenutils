@@ -57,3 +57,6 @@ type_complexity = "allow"           # GPU/cubecl signatures are legitimately dee
 # Unsafe documentation: warn now, promote to deny per-crate when clean.
 missing_safety_doc = "warn"
 undocumented_unsafe_blocks = "warn"
+# Leak & cycle hygiene: mem::forget skips Drop; Rc<Mutex<T>> is almost always a bug/cycle risk.
+mem_forget = "warn"
+rc_mutex = "warn"

@@ -19,6 +19,7 @@ One canonical copy of the org's advisory quality tooling. Design choices:
 |---|---|
 | `quality.sh` | Orchestrates the whole advisory sweep against a repo root. |
 | `check-stale-docs.py` | Dead intra-repo markdown links, backticked paths to files that don't exist, `just <recipe>` names no justfile defines, dead `*.sh`/`*.py` basenames. Separates *living* docs from dated/RFC/HISTORICAL snapshots and append-only logs; refs named inside a deletion narrative ("was deleted 2026-…") downgrade to `MENTIONED`. `--quiet` hides informational classes, `--fix` rewrites living-doc refs whose basename resolves to exactly one repo path (never touches snapshots or dated-segment paths), `--strict` fails on living-doc hits, `--json`/`--living` for tooling. |
+| `check-leaks.py` | Static Rust leak screening: explicit leak APIs (`mem::forget`, `Box/Vec/String::leak`, `ManuallyDrop::new`, `Box/Rc/Arc::into_raw`), unbounded mutable `static`/`thread_local!` containers, `Rc`/`Arc` + interior-mutability cycle candidates, unjoined `thread::spawn` / global cached `rayon::ThreadPool`, and `SlotMap`/`Slab`/container arenas with inserts (or a `free` method) and zero removal callers. Advisory by default; supports `--strict`, `--quiet`, `--prod-only`, `--json`, `--root`. |
 | `api-report.py` | Per-crate pub surface census: pub vs pub(crate) counts, pub fields, re-exports, undocumented items, unsealed traits, pub-in-bin, and **zero-consumer items** — pub items in `publish = false` crates that no in-workspace dependent names in source (the YAGNI/exposure flag). Merges committed `docs/public-api/*.txt` snapshots for authoritative published-surface counts. |
 | `api-diff.py` | Diff of `docs/public-api/*.txt` between two git refs → markdown report of added/removed items + per-item policy flags. The PR bot's brain. |
 | `templates/` | `clippy.toml`, `workspace-lints.toml` (the `[workspace.lints]` block + member `[lints] workspace = true` recipe), `deny.toml`, `_typos.toml`, `justfile.snippet`, `api-guard-caller.yml`, `CLAUDE-quality-block.md`. |
@@ -73,3 +74,23 @@ scan is the workspace-level half.
 
 `just quality` then runs everything; `just quality-quick` skips the
 compile-heavy stages.
+
+## Runtime leak verification (LSan & Miri)
+
+Static screening (`check-leaks.py` + `clippy.toml` `disallowed-methods`) catches
+explicit leak APIs and structural smells; pair it with runtime checks for
+logical leaks, panic-unwind leaks, and FFI handoffs:
+
+```bash
+# Nightly LeakSanitizer (Linux x86_64/aarch64). Disable custom global allocators
+# such as mimalloc (--no-default-features or default allocator) so LSan intercepts
+# every allocation cleanly:
+RUSTFLAGS="-Zsanitizer=leak" cargo +nightly test --target x86_64-unknown-linux-gnu --no-default-features
+
+# Miri (leak checking is enabled by default; pure-Rust / no-FFI tests):
+cargo +nightly miri test --lib
+```
+
+For repeatable CI/local allocation-delta checks on `zencodec` codecs (warm-up
+snapshot + N iterations asserting 0 leaked bytes, 0 leaked blocks, and constant
+Linux thread count), see `zencodec-testkit`.
