@@ -1874,11 +1874,16 @@ fn transform(lines: &[String], crate_ident: &str, writer_config: WriterConfig) -
             if let Some(body) = l.strip_prefix("pub ") {
                 let member = body
                     .strip_prefix("fn ")
+                    .or_else(|| body.strip_prefix("unsafe fn "))
+                    .or_else(|| body.strip_prefix("const fn "))
+                    .or_else(|| body.strip_prefix("const unsafe fn "))
                     .or_else(|| body.strip_prefix("const "))
                     .or_else(|| body.strip_prefix("type "));
                 if let Some(sig) = member {
-                    let path = leading_path(sig);
-                    if path
+                    // Match `ctx::member` directly against `sig` so types
+                    // containing spaces (`&mut M`, `&'a mut M`, `*const T`,
+                    // `(A, B)`, etc.) are not truncated before `::`.
+                    if sig
                         .strip_prefix(ctx.as_str())
                         .is_some_and(|r| r.starts_with("::"))
                     {
@@ -2067,12 +2072,46 @@ fn path_segments(path: &str) -> Vec<&str> {
     segments
 }
 
+/// Skip leading reference/pointer type qualifiers (`&mut `, `&'a mut `,
+/// `&'a `, `*const `, `*mut `) when scanning a type-qualified path such as
+/// `&mut M::evaluate(...)`.
+fn skip_ref_or_ptr_prefix(body: &str) -> usize {
+    let mut i = 0;
+    loop {
+        let rest = &body[i..];
+        if let Some(tail) = rest.strip_prefix("&mut ") {
+            i = body.len() - tail.len();
+        } else if let Some(tail) = rest.strip_prefix("*const ") {
+            i = body.len() - tail.len();
+        } else if let Some(tail) = rest.strip_prefix("*mut ") {
+            i = body.len() - tail.len();
+        } else if let Some(after_amp) = rest.strip_prefix("&'") {
+            if let Some(sp) = after_amp.find(' ') {
+                let after_lt = &after_amp[sp + 1..];
+                if let Some(tail) = after_lt.strip_prefix("mut ") {
+                    i = body.len() - tail.len();
+                } else {
+                    i = body.len() - after_lt.len();
+                }
+            } else {
+                break;
+            }
+        } else if let Some(tail) = rest.strip_prefix('&') {
+            i = body.len() - tail.len();
+        } else {
+            break;
+        }
+    }
+    i
+}
+
 /// The path portion of a classified line body: everything up to the first
-/// depth-0 `(`, ` `, or `: ` type annotation.
+/// depth-0 `(`, ` `, or `: ` type annotation (preserving leading reference/
+/// pointer qualifiers such as `&mut M::method`).
 fn leading_path(body: &str) -> &str {
     let bytes = body.as_bytes();
     let mut depth = 0usize;
-    let mut i = 0usize;
+    let mut i = skip_ref_or_ptr_prefix(body);
     while i < bytes.len() {
         match bytes[i] {
             b'<' => depth += 1,
@@ -2267,6 +2306,46 @@ mod tests {
         // Trait-impl methods dropped; inherent method kept.
         assert_eq!(out.items, ["pub fn Thing::inherent(&self) -> u32"]);
         assert_eq!(out.tally.assoc_fns, 1);
+    }
+
+    #[test]
+    fn trait_impls_for_ref_mut_and_pointer_types_drop_members_cleanly() {
+        let out = t(&[
+            "impl<M: demo::Metric + ?core::marker::Sized> demo::Metric for &mut M",
+            "pub type &mut M::Output = <M as demo::Metric>::Output",
+            "pub fn &mut M::evaluate(&mut self) -> Self::Output",
+            "impl<'a, M: demo::Metric + ?core::marker::Sized> demo::Metric for &'a mut M",
+            "pub fn &'a mut M::evaluate(&mut self) -> Self::Output",
+            "impl<P: demo::Warm + core::marker::Sync + ?core::marker::Sized> demo::Warm for &P",
+            "pub fn &P::score(&self) -> f64",
+            "impl<T> demo::PtrTrait for *const T",
+            "pub unsafe fn *const T::read(&self) -> T",
+            "pub fn demo::real_free_fn() -> u32",
+        ]);
+        assert!(
+            out.rosters
+                .get("&mut M")
+                .is_some_and(|s| s.contains("Metric"))
+        );
+        assert!(
+            out.rosters
+                .get("&'a mut M")
+                .is_some_and(|s| s.contains("Metric"))
+        );
+        assert!(out.rosters.get("&P").is_some_and(|s| s.contains("Warm")));
+        assert!(
+            out.rosters
+                .get("*const T")
+                .is_some_and(|s| s.contains("PtrTrait"))
+        );
+        assert_eq!(out.items, ["pub fn real_free_fn() -> u32"]);
+        assert_eq!(out.tally.free_fns, 1);
+        assert_eq!(out.tally.types, 0);
+        assert_eq!(
+            leading_path("&&mut M::evaluate(&mut self)"),
+            "&&mut M::evaluate"
+        );
+        assert_eq!(leading_path("*const T::read(&self)"), "*const T::read");
     }
 
     #[test]
